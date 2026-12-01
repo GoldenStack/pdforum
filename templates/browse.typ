@@ -15,8 +15,10 @@
   h(1em)
   smallcaps(text(size: 0.8em, fill: luma(100), publish_time))
 
-  linebreak()
-  pad(y: 0em, link(info.url + "/post/" + id, content))
+  block(outset-link(
+    info.url + "/post/" + id,
+    box(text(hyphenate: true, content))
+  ))
   
   let like-link = info.url + if liked {
     "/unlike/"

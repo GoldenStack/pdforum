@@ -12,12 +12,8 @@
   let liked = liked == "true"
   
   link(info.url + "/user/" + author, strong(author))
-  h(0.5em)
-  text(size: 0.9em, fill: luma(100), smallcaps[Author])
-  h(0.5em)
-  sym.dot
-  h(0.5em)
-  smallcaps(text(fill: luma(100), publish_time))
+  h(1em)
+  smallcaps(text(size: 0.8em, fill: luma(100), publish_time))
 
   linebreak()
   pad(y: 0em, link(info.url + "/post/" + id, content))
@@ -28,15 +24,29 @@
     "/like/"
   } + id + "?"
   
-  box(stroke: none, height: auto, align(horizon, grid(
-    columns: (auto, 2em, auto, 5fr),
-    rows: (18pt),
-    column-gutter: 3pt,
-    link(like-link, image(if liked {"svg/filled-heart.svg"} else {"svg/heart.svg"})),
-    link(like-link, likes),
-    image("svg/comment.svg"),
-    comments,
-  )))
+  let like-image-url = if liked {
+    "svg/filled-heart.svg"
+  } else {
+    "svg/heart.svg"
+  }
+  
+  let comment-link = info.url + "/comment/" + id + "?"
+
+  outset-link(like-link, grid(
+    columns: (auto, auto),
+    align: horizon,
+    column-gutter: 2pt,
+    box(image(height: 1em, like-image-url)), likes
+  ))
+
+  h(6pt)
+
+  outset-link(comment-link, grid(
+    columns: (auto, auto),
+    align: horizon,
+    column-gutter: 2pt,
+    box(image(height: 1em, "svg/comment.svg")), comments
+  ))
 
   line(length: 100%, stroke: luma(200))
   v(0.25em)

@@ -15,6 +15,16 @@
   ]
 ]
 
+#let outset-link(url, content, amount: 3pt) = {
+  box(
+    inset: -amount,
+    link(url, box(
+      inset: amount,
+      content
+    )),
+  )
+}
+
 #let brand = grid(
   columns: (25%, 1fr, 25%),
   align(center)[

@@ -1,72 +1,74 @@
 // thank you keyle :)
-#let text-box(content, width, url: none, stroke-color: rgb("#555"), bg-color: rgb("#fff")) = {
-  let content = pad(y: 4pt, content)
-
-  let cust-rect = rect.with(
-    width: width,
-    stroke: stroke-color,
-    fill: bg-color,
-  )
-
-  let button = cust-rect(
-    align(horizon, content),
-  )
-  let shadow = cust-rect(
-    outset: 2.2pt,
-    fill: bg-color,
+#let text-box(content, width: 100%, stroke-color: rgb("#555"), bg-color: rgb("#fff")) = {
+  let shadow = box.with(
+    fill: none,
     stroke: stroke-color + 1.2pt,
-    align(horizon, content),
+    inset: 0pt,
+    outset: 2.2pt,
   )
-  {
-    place(shadow)
-    if url == none {
-      button
-    } else {
-      link(url, button)
-    }
-  }
+  
+  let inner = box.with(
+    fill: bg-color,
+    stroke: stroke-color + 1pt,
+    inset: (
+      top: 9pt, bottom: 9pt,
+      left: 6pt, right: 6pt,
+    ),
+    width: width,
+  )
+  
+  shadow(inner(content))
 }
 
 #let key(content, url, bg-color: rgb("#2b2b2b"), stroke-color: rgb("#333")) = {
-  let cust-rect = rect.with(
+  let shadow = rect.with(
+    fill: none,
+    stroke: stroke-color + 1.2pt,
+    inset: 0pt,
+    outset: 2.2pt,
+    radius: 50%,
+  )
+
+  let inner = rect.with(
     width: 36pt,
     height: 36pt,
     stroke: stroke-color,
     fill: bg-color,
     radius: 50%,
   )
-
-  let text = align(center + horizon, content);
-
-  let button = cust-rect(text)
   
-  let shadow = cust-rect(
-    outset: 2.2pt,
-    fill: white,
-    stroke: stroke-color + 1.2pt,
-    text,
-  )
-  {
-    place(shadow)
-    link(url, button)
-  }
+  let content = align(center + horizon, content)
+
+  shadow(link(url, inner(content)))
 }
 
 #let keyboard(url) = {
   let row(url, chars: (), left-pad: 0fr, right-pad: 0fr) = {
-    grid(
-      columns: (left-pad, ..chars.map(x => auto), right-pad),
+    
+    let keys = grid(
+      columns: (auto, ) * chars.len(),
       inset: 5pt,
-      align: left,
-      "",
-      ..chars.map(x => key(text(size: 28pt, fill: white, upper(x)), url + x)),
-      ""
+      ..chars.map(c => key(
+        text(size: 28pt, fill: white, upper(c)), url
+      ))
     )
+    
+    box(h(left-pad) + box(keys) + h(right-pad))
   }
 
-  row(url, chars: "qwertyuiop".codepoints(), left-pad: 1fr, right-pad: 1fr)
-  row(url, chars: "asdfghjkl".codepoints(), left-pad: 0.25fr, right-pad: 0.25fr)
-  row(url, chars: "zxcvbnm".codepoints(), left-pad: 0.5fr, right-pad: 0.75fr)
+  let rows = (
+    (chars: "qwertyuiop", left-pad: 1fr, right-pad: 1fr),
+    (chars: "asdfghjkl", left-pad: 1fr, right-pad: 1fr),
+    (chars: "zxcvbnm", left-pad: 1fr, right-pad: 1.5fr),
+  )
+  
+  rows.map(r => row(
+    url,
+    chars: r.chars.codepoints(),
+    left-pad: r.left-pad,
+    right-pad: r.right-pad
+    )
+  ).join()
 }
 
 #let text-box-next(content, base-url, selected: true) = {
@@ -82,9 +84,9 @@
   )
  
   let content-box = if selected {
-    text-box(content, 100%)
+    text-box(content)
   } else {
-    text-box(stroke-color: luma(160), text(fill: luma(180), content), 100%)
+    text-box(stroke-color: luma(160), text(fill: luma(180), content))
   }
 
   let next-box = if selected {

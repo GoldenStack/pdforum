@@ -32,19 +32,19 @@
   
   let comment-link = info.url + "/comment/" + id + "?"
 
-  outset-link(like-link, grid(
+  let pair-grid = grid.with(
     columns: (auto, auto),
     align: horizon,
-    column-gutter: 2pt,
+    column-gutter: 2pt
+  )
+
+  outset-link(like-link, pair-grid(
     box(image(height: 1em, like-image-url)), likes
   ))
 
   h(6pt)
 
-  outset-link(comment-link, grid(
-    columns: (auto, auto),
-    align: horizon,
-    column-gutter: 2pt,
+  outset-link(comment-link, pair-grid(
     box(image(height: 1em, "svg/comment.svg")), comments
   ))
 

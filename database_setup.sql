@@ -74,7 +74,7 @@ CREATE TRIGGER increment_likes_on_insert
     FOR EACH ROW
     EXECUTE FUNCTION increment_likes();
 
--- Trigger to decrement likes for the post after adding a like
+-- Trigger to decrement likes for the post after deleting a like
 CREATE TRIGGER decrement_likes_on_delete
     AFTER DELETE ON likes
     FOR EACH ROW

@@ -49,7 +49,7 @@
       columns: (auto, ) * chars.len(),
       inset: 5pt,
       ..chars.map(c => key(
-        text(size: 28pt, fill: white, upper(c)), url
+        text(size: 28pt, fill: white, upper(c)), url + c
       ))
     )
     

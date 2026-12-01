@@ -71,11 +71,16 @@
 
 #let text-box-next(content, base-url, selected: true) = {
   if selected {
-    content += strong[$bracket.b$]
+    content += box(strong($bracket.b$))
   }
-  
-  let content = text(font: "New Computer Modern", size: 24pt, content)
-  
+
+  let content = text(
+    font: "New Computer Modern",
+    size: 24pt,
+    hyphenate: true,
+    content
+  )
+ 
   let content-box = if selected {
     text-box(content, 100%)
   } else {
@@ -85,7 +90,6 @@
   let next-box = if selected {
     align(horizon, box(key(align(center, text(size: 24pt, fill: white, $arrow.l.hook$)), base-url + "next")))
   } else {
-    // key(bg-color: luma(220), stroke-color: luma(190), align(center, text(size: 24pt, fill: white, $arrow.l.hook$)), base-url + "next")
     v(36pt)
   }
   

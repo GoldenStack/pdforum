@@ -1,7 +1,15 @@
-- Truncate posts better
+ASAP
+- Browsing pagination
+- Announcements tab (or just remove it)
+- Settings tab (bunch of configuration options, account deletion, etc.)
+- Comments
+- User info menu on /user/<id>
+- Rust-Typst Serde interface for transmitting data
+- Fix `todo!()`s on failed register/login in creds.rs
+- Add extra valid characters (numbers, spacebar) when applicable
+- Filter valid keys to only the ones on the keyboard
+
+TBD
 - Implement an algorithm for showing posts
-- Implement pagination for browsing
-- Announcements? Or do I just remove it all together
-- Settings menu with a bunch of config options
-- Post info menu with buttons like reply
-- User info menu with button leading to it on post in browse/post menu
+- Give posts and users snowflakes instead of sequential IDs
+- Simplify database reading code for browsing (logged in vs. logged out)

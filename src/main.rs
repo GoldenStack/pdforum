@@ -1,8 +1,9 @@
 pub mod database;
 pub mod render;
 pub mod routes;
+pub mod typst_serde;
 
-use std::{env, sync::Arc};
+use std::env;
 
 use anyhow::Result;
 use axum::{routing::get, Extension, Router};
@@ -15,7 +16,7 @@ use tower_sessions::{
 
 #[derive(Clone, Debug)]
 pub struct Context {
-    pub base_url: Arc<String>,
+    pub base_url: &'static str,
     pub db: PgPool,
 }
 
@@ -32,7 +33,7 @@ async fn main() -> Result<()> {
     let base_url = env::var("BASE_URL")?;
 
     let ctx = Context {
-        base_url: Arc::new(base_url),
+        base_url: Box::new(base_url).leak(),
         db: database::open_connection().await?,
     };
 
@@ -71,6 +72,6 @@ async fn main() -> Result<()> {
         listener.local_addr().unwrap()
     );
     axum::serve(listener, app).await.unwrap();
-
+    
     Ok(())
 }

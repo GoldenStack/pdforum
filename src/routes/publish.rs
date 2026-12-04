@@ -3,11 +3,12 @@ use axum::{
     response::{IntoResponse, Redirect},
     Extension,
 };
+use serde::Serialize;
 use tower_sessions::Session;
 
-use crate::{database, render::PDF, Context};
+use crate::{Context, database, render::PDF, routes::State};
 
-use super::{render_into, Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
+use super::{Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
 
 const PUBLISH_STR: &str = include_str!("../../templates/publish.typ");
 
@@ -23,6 +24,12 @@ static PUBLISH: Page = Page::new(|| {
 });
 
 const PUBLISHING: &str = "publish";
+
+#[derive(Serialize)]
+struct PublishData {
+    state: State,
+    content: String,
+}
 
 pub async fn publish(
     ctx: Extension<Context>,
@@ -51,18 +58,13 @@ pub async fn publish(
 
     session.insert(PUBLISHING, &publish).await?;
 
-    let mut page = PUBLISH.lock();
-
-    let data = format!(
-        r#"url: {}
-auth: true
-username: {}"#,
-        ctx.base_url, auth.username
-    );
-
-    page.write("info.yml", data);
-
-    render_into(&mut page, publish)
+    PUBLISH.render_into(&PublishData{
+        state: State{
+            url: ctx.base_url,
+            auth: Some(auth)
+        },
+        content: publish,
+    })
 }
 
 pub async fn publish_empty(ctx: Extension<Context>, session: Session) -> Return {

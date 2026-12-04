@@ -1,38 +1,36 @@
 #import "common.typ": *
-
-#let info = yaml("info.yml")
+#import "data.typ": data
 
 #set page(columns: 2)
 
-#show: common.with(info)
+#show: common.with(data.state)
 
 #set text(12pt)
 
-#let post(id, author, likes, comments, liked, publish_time, content) = {
-  let liked = liked == "true"
-  
-  link(info.url + "/user/" + author, strong(author))
+#let render-post(post) = {
+  link(data.state.url + "/user/" + post.author, strong(post.author))
   h(1em)
-  smallcaps(text(size: 0.8em, fill: luma(100), publish_time))
+  
+  smallcaps(text(size: 0.8em, fill: luma(100), post.created_at))
 
   block(outset-link(
-    info.url + "/post/" + id,
-    box(text(hyphenate: true, content))
+    data.state.url + "/post/" + str(post.id),
+    box(text(hyphenate: true, post.content))
   ))
   
-  let like-link = info.url + if liked {
+  let like-link = data.state.url + if post.liked {
     "/unlike/"
   } else {
     "/like/"
-  } + id + "?"
+  } + str(post.id) + "?"
   
-  let like-image-url = if liked {
+  let like-image-url = if post.liked {
     "svg/filled-heart.svg"
   } else {
     "svg/heart.svg"
   }
   
-  let comment-link = info.url + "/comment/" + id + "?"
+  let comment-link = data.state.url + "/comment/" + str(post.id) + "?"
 
   let pair-grid = grid.with(
     columns: (auto, auto),
@@ -41,26 +39,21 @@
   )
 
   outset-link(like-link, pair-grid(
-    box(image(height: 1em, like-image-url)), likes
+    box(image(height: 1em, like-image-url)), str(post.likes)
   ))
 
   h(6pt)
 
   outset-link(comment-link, pair-grid(
-    box(image(height: 1em, "svg/comment.svg")), comments
+    box(image(height: 1em, "svg/comment.svg")), str(post.comments)
   ))
 
   line(length: 100%, stroke: luma(200))
   v(0.25em)
-
 }
 
 #{
-  let data = read("data.txt").split("\u{0}")
-  
-  if data != ("", ) {
-    for i in range(data.len(), step: 7) {
-      post(data.at(i), data.at(i + 1), data.at(i + 2), data.at(i + 3), data.at(i + 4), data.at(i + 5), data.at(i + 6))
-    }
+  for post in data.posts {
+    render-post(post)
   }
 }

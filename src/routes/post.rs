@@ -1,9 +1,10 @@
 use axum::{extract::Path, response::IntoResponse, Extension};
+use serde::Serialize;
 use tower_sessions::Session;
 
-use crate::{database, render::PDF, Context};
+use crate::{Context, database, render::PDF, routes::{Post, State}};
 
-use super::{error404, render_into, Auth, Page, Return, AUTH, COMMENT_SVG, COMMON_STR, FILLED_HEART_SVG, HEART_SVG};
+use super::{error404, Auth, Page, Return, AUTH, COMMENT_SVG, COMMON_STR, FILLED_HEART_SVG, HEART_SVG};
 
 const POST_STR: &str = include_str!("../../templates/post.typ");
 
@@ -20,6 +21,12 @@ static POST: Page = Page::new(|| {
     )
 });
 
+#[derive(Serialize)]
+struct PostData {
+    state: State,
+    post: Post,
+}
+
 pub async fn post(
     ctx: Extension<Context>,
     session: Session,
@@ -33,16 +40,11 @@ pub async fn post(
         return Ok(error404().into_response());
     };
 
-    let data = format!(
-        r#"url: {}
-auth: {}"#,
-        ctx.base_url,
-        auth.is_some()
-    );
-
-    let mut page = POST.lock();
-
-    page.write("info.yml", data);
-
-    render_into(&mut page, post.render())
+    POST.render_into(&PostData{
+        state: State{
+            url: ctx.base_url,
+            auth: auth
+        },
+        post: post,
+    })
 }

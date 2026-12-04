@@ -1,5 +1,3 @@
-use std::fmt::{self, Display};
-
 use axum::{
     extract::Path,
     response::{IntoResponse, Redirect},
@@ -8,9 +6,9 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
 
-use crate::{database, render::PDF, Context};
+use crate::{Context, database, render::PDF, routes::State};
 
-use super::{render_into, Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
+use super::{Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
 
 const CREDENTIALS_STR: &str = include_str!("../../templates/credentials.typ");
 
@@ -36,10 +34,25 @@ struct Credentials {
 }
 
 #[derive(Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
 enum CredentialsField {
     #[default]
     Username,
     Password,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+enum CredentialsType {
+    Register,
+    Login,
+}
+
+#[derive(Serialize)]
+struct CredsData {
+    state: State,
+    r#type: CredentialsType,
+    creds: Credentials,
 }
 
 impl Credentials {
@@ -52,23 +65,10 @@ impl Credentials {
         }
     }
 
-    fn into_data(self) -> String {
-        format!("{}\u{0}{}", self.username, self.password)
-    }
-
     fn field_mut(&mut self) -> &mut String {
         match self.field {
             CredentialsField::Username => &mut self.username,
             CredentialsField::Password => &mut self.password,
-        }
-    }
-}
-
-impl Display for CredentialsField {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            CredentialsField::Username => write!(f, "username"),
-            CredentialsField::Password => write!(f, "password"),
         }
     }
 }
@@ -116,21 +116,14 @@ pub async fn register(
 
     session.insert(REGISTRATION, &register).await?;
 
-    let auth = session.get::<Auth>(AUTH).await.ok().flatten().is_some();
-
-    let mut page = CREDENTIALS.lock();
-
-    let data = format!(
-        r#"url: {}
-type: "register"
-auth: {auth}
-field: {}"#,
-        ctx.base_url, register.field
-    );
-
-    page.write("info.yml", data);
-
-    render_into(&mut page, register.into_data())
+    CREDENTIALS.render_into(&CredsData {
+        state: State{
+            url: ctx.base_url,
+            auth: None,
+        },
+        r#type: CredentialsType::Register,
+        creds: register,
+    })
 }
 
 pub async fn register_empty(ctx: Extension<Context>, session: Session) -> Return {
@@ -181,21 +174,14 @@ pub async fn login(
 
     session.insert(LOGIN, &register).await?;
 
-    let auth = session.get::<Auth>(AUTH).await.ok().flatten().is_some();
-
-    let mut page = CREDENTIALS.lock();
-
-    let data = format!(
-        r#"url: {}
-type: "login"
-auth: {auth}
-field: {}"#,
-        ctx.base_url, register.field
-    );
-
-    page.write("info.yml", data);
-
-    render_into(&mut page, register.into_data())
+    CREDENTIALS.render_into(&CredsData {
+        state: State{
+            url: ctx.base_url,
+            auth: None,
+        },
+        r#type: CredentialsType::Login,
+        creds: register,
+    })
 }
 
 pub async fn login_empty(ctx: Extension<Context>, session: Session) -> Return {

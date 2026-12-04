@@ -1,22 +1,19 @@
 #import "common.typ": *
 #import "keyboard.typ": *
+#import "data.typ": data
 
-#let info = yaml("info.yml")
+#show: common.with(data.state)
 
-#show: common.with(info)
+#let username = "" + data.creds.username;
+#let password = "" + data.creds.password.clusters().map(c => $dot$).join(sym.zws);
 
-#let data = read("data.txt")
-
-#let username = "" + data.split("\u{0}").at(0);
-#let password = "" + data.split("\u{0}").at(1).clusters().map(c => $dot$).join(sym.zws);
-
-#let action = if info.type == "register" {
+#let action = if data.type == "register" {
   "create an account"
 } else {
   "sign in"
 }
 
-#let base-url = info.url + "/" + info.type + "/";
+#let base-url = data.state.url + "/" + data.type + "/";
 
 #set document(title: action)
 
@@ -35,13 +32,13 @@
   
   text(size: 18pt, fill: luma(80))[ALIAS] + linebreak()
   
-  text-box-next(username, base-url, selected: info.field == "username")
+  text-box-next(username, base-url, selected: data.creds.field == "username")
 
   v(3%)
   
   text(size: 18pt, fill: luma(80))[PASSCODE] + linebreak()
   
-  text-box-next(password, base-url, selected: info.field == "password")
+  text-box-next(password, base-url, selected: data.creds.field == "password")
 
   v(3%)
 

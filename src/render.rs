@@ -1,15 +1,11 @@
-use std::{
-    collections::HashMap,
-    path::{Path, PathBuf},
-    time::Instant,
-};
+use std::{collections::HashMap, path::{Path, PathBuf}, time::Instant};
 
-use log::{trace, Level::Trace};
+use log::trace;
 
 use chrono::{DateTime, Datelike, FixedOffset, Local, Utc};
 use comemo::track;
 use ecow::EcoVec;
-use log::log_enabled;
+use serde::Serialize;
 use typst::{
     compile,
     diag::{FileError, FileResult, SourceDiagnostic},
@@ -23,6 +19,8 @@ use typst_kit::fonts::{FontSlot, Fonts};
 
 use anyhow::Result;
 use typst_pdf::{PdfOptions, PdfStandards};
+
+use crate::typst_serde;
 
 /// A PDF to be rendered with PDForum.
 ///
@@ -134,28 +132,36 @@ impl PDF {
     }
 
     /// Renders this PDF into bytes representing the actual PDF.
-    /// Additionally, this will write the given data to the `data.txt` path,
-    /// which (in PDForum, at least) is the standardized location of data,
-    /// primarily unsanitized user input data.
-    pub fn render_with_data<I: Into<Vec<u8>>>(
+    /// Additionally, this will safely convert the provided data into Typst and
+    /// store it in the PDForum-standard location of data, `data.typ`.
+    pub fn render_with_data<D: Serialize>(
         &mut self,
-        data: I,
+        data: &D,
     ) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
-        // If trace logging is enabled, time it!
-        if log_enabled!(Trace) {
-            let start = Instant::now();
+        use std::io::Write;
 
-            self.write("data.txt", data);
-            let result = self.render();
+        let mut writer = Vec::with_capacity(128);
 
-            trace!("Rendered {:?} in {:?}", self.main, start.elapsed());
+        let Ok(_) = write!(writer, "#let data =") else {
+            return Err(EcoVec::new());
+        };
 
-            return result;
-        }
+        let Ok(_) = typst_serde::to_writer(&mut writer, data) else {
+            return Err(EcoVec::new());
+        };
 
-        // Otherwise, just do everything normally
-        self.write("data.txt", data);
-        self.render()
+        let start = Instant::now();
+
+        let Ok(source) = String::from_utf8(writer) else {
+            return Err(EcoVec::new());
+        };
+
+        self.write_source("data.typ", source);
+        let result = self.render();
+        
+        trace!("Rendered {:?} in {:?}", self.main, start.elapsed());
+        
+        return result;
     }
 }
 

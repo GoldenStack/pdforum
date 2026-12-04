@@ -14,7 +14,7 @@ use axum::{
 };
 use ecow::EcoVec;
 use parking_lot::{lock_api::MutexGuard, Mutex};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use time::OffsetDateTime;
 use typst::diag::SourceDiagnostic;
 
@@ -50,6 +50,13 @@ impl Page {
             })
             .lock()
     }
+
+    pub fn render_into<D: Serialize>(&self, data: &D) -> Return {
+        let pdf = &mut self.lock();
+        pdf.render_with_data(data)
+            .map(|data| (StatusCode::OK, [TYPE_PDF], data).into_response())
+            .map_err(|vec| anyhow!("{vec:?}").into())
+    }
 }
 
 pub(crate) const ERROR_STR: &str = include_str!("../../templates/error.typ");
@@ -70,10 +77,25 @@ struct Auth {
     username: String,
 }
 
+/// General state regarding the current session.
+#[derive(Serialize)]
+pub struct State {
+    url: &'static str,
+    auth: Option<Auth>,
+}
+
+#[derive(Serialize)]
+pub struct ErrorData<'a> {
+    code: usize,
+    message: &'a str,
+}
+
 /// A post loaded from the database.
+#[derive(Serialize)]
 pub struct Post {
     pub id: i32,
     pub author: String,
+    #[serde(serialize_with = "serialize_timestamp")]
     pub created_at: OffsetDateTime,
     pub content: String,
     pub likes: i32,
@@ -81,19 +103,8 @@ pub struct Post {
     pub liked: bool,
 }
 
-impl Post {
-    pub fn render(&self) -> String {
-        format!(
-            "{}\u{0}{}\u{0}{}\u{0}{}\u{0}{}\u{0}{}\u{0}{}",
-            self.id,
-            self.author,
-            self.likes,
-            0,
-            self.liked,
-            render_timestamp(self.created_at),
-            self.content
-        )
-    }
+fn serialize_timestamp<S: Serializer>(time: &OffsetDateTime, s: S) -> Result<S::Ok, S::Error> {
+    render_timestamp(*time).serialize(s)
 }
 
 pub fn render_timestamp(time: OffsetDateTime) -> String {
@@ -124,10 +135,11 @@ pub fn render_timestamp(time: OffsetDateTime) -> String {
 
     return "just now".to_owned();
 }
+
 pub fn error500() -> impl IntoResponse {
     static ERROR: OnceLock<Vec<u8>> = OnceLock::new();
     let error500 = ERROR.get_or_init(|| {
-        error("500", "internal server error")
+        error(500, "internal server error")
             .expect("Could not render fallback '500: internal server error' page. Aborting program")
     });
 
@@ -139,15 +151,15 @@ pub fn error500() -> impl IntoResponse {
 }
 
 pub fn error404() -> (StatusCode, [(HeaderName, &'static str); 1], Vec<u8>) {
-    let error404 = error("404", "not found")
+    let error404 = error(404, "not found")
         .expect("Could not render fallback '404: not found' page. Aborting program");
 
     (StatusCode::NOT_FOUND, [TYPE_PDF], error404)
 }
 
-pub fn error(code: &str, message: &str) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
+pub fn error(code: usize, message: &str) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
     PDF::make("error.typ", [("error.typ", ERROR_STR)])
-        .render_with_data(format!("{code}\n{message}"))
+        .render_with_data(&ErrorData{code, message})
 }
 
 pub struct Error(anyhow::Error);
@@ -169,8 +181,3 @@ where
     }
 }
 
-pub fn render_into<I: Into<Vec<u8>>>(pdf: &mut PDF, data: I) -> Return {
-    pdf.render_with_data(data)
-        .map(|data| (StatusCode::OK, [TYPE_PDF], data).into_response())
-        .map_err(|vec| anyhow!("{vec:?}").into())
-}

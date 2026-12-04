@@ -102,7 +102,7 @@
   set page(footer: footer)
   
   place(top, float: true, scope: "parent")[
-    #show: header(info.url, info.auth)
+    #show: header(info.url, info.auth != none)
   ]
 
   doc

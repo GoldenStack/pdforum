@@ -1,20 +1,15 @@
-#let data = {
-  let data = read("data.txt")
-  let start = data.position("\n")
+#import "data.typ": data
 
-  (data.slice(0, start), data.slice(start))
-}
-
-#set document(title: "Error " + data.at(0) + " | PDForum")
+#set document(title: "Error " + str(data.code) + " | PDForum")
 
 #align(center + horizon)[
   #text(size: 10em)[
-    #data.at(0)
+    #data.code
   ]
 
   #v(-10em)
   
   #text(size: 4em)[
-    #data.at(1)
+    #data.message
   ]
 ]

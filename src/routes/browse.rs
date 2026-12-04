@@ -1,9 +1,10 @@
 use axum::Extension;
+use serde::Serialize;
 use tower_sessions::Session;
 
-use crate::{database, render::PDF, Context};
+use crate::{Context, database, render::PDF, routes::{Post, State}};
 
-use super::{render_into, Auth, Page, Return, AUTH, COMMENT_SVG, COMMON_STR, FILLED_HEART_SVG, HEART_SVG};
+use super::{Auth, Page, Return, AUTH, COMMENT_SVG, COMMON_STR, FILLED_HEART_SVG, HEART_SVG};
 
 const BROWSE_STR: &str = include_str!("../../templates/browse.typ");
 
@@ -20,28 +21,22 @@ static BROWSE: Page = Page::new(|| {
     )
 });
 
+#[derive(Serialize)]
+struct BrowseData {
+    state: State,
+    posts: Vec<Post>,
+}
+
 pub async fn browse(ctx: Extension<Context>, session: Session) -> Return {
     let auth = session.get::<Auth>(AUTH).await?;
 
-    let posts = database::browse(&ctx.db, auth.map(|auth| auth.id)).await?;
-
-    let data = posts.into_iter().map(|post| post.render())
-        .fold(String::new(), |mut acc, str| {
-            if !acc.is_empty() {
-                acc.push_str("\u{0}");
-            }
-            acc.push_str(&str);
-            acc
-        });
-
-    let auth = session.get::<Auth>(AUTH).await.ok().flatten().is_some();
-
-    let mut page = BROWSE.lock();
-
-    page.write(
-        "info.yml",
-        format!("url: \"{}\"\nauth: {auth}", ctx.base_url),
-    );
-
-    render_into(&mut page, data)
+    let posts = database::browse(&ctx.db, auth.as_ref().map(|auth| auth.id)).await?;
+    
+    BROWSE.render_into(&BrowseData {
+        state: State{
+            url: ctx.base_url,
+            auth: auth
+        },
+        posts: posts
+    })
 }

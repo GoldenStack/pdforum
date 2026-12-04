@@ -1,20 +1,17 @@
 #import "common.typ": *
 #import "keyboard.typ": *
+#import "data.typ": data
 
-#let info = yaml("info.yml")
+#show: common.with(data.state)
 
-#show: common.with(info)
+#let base-url = data.state.url + "/publish/"
 
-#let data = read("data.txt");
-
-#let base-url = info.url + "/publish/"
-
-#set document(title: "posting as " + info.username)
+#set document(title: "posting as " + data.state.auth.username)
 
 #align(center, {
   v(2.5%) + h(5.5pt)
 
-  text(size: 32pt, fill: luma(80), smallcaps("posting as " + info.username))
+  text(size: 32pt, fill: luma(80), smallcaps("posting as " + data.state.auth.username))
   
 })
 
@@ -23,7 +20,7 @@
   
   text(size: 18pt, fill: luma(80))[MESSAGE] + linebreak()
   
-  text-box-next(data, base-url)
+  text-box-next(data.content, base-url)
 
   v(3%)
 

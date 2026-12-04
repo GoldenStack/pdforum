@@ -1,41 +1,38 @@
 #import "common.typ": *
+#import "data.typ": data
 
-#let info = yaml("info.yml")
-
-#show: common.with(info)
+#show: common.with(data.state)
 
 #set text(14pt)
 
 #{
-  let data = read("data.txt").split("\u{0}")
-  let (id, author, likes, comments, liked, publish_time, content) = data
-  let liked = liked == "true";
+  let post = data.post
   
   let post = {
     v(1em)
-    link(info.url + "/user/" + author, strong(author))
+    link(data.state.url + "/user/" + post.author, strong(post.author))
     h(0.5em)
     sym.dot
     h(0.5em)
-    smallcaps(text(fill: luma(100), publish_time))
+    smallcaps(text(fill: luma(100), post.created_at))
     
     v(0em)
-    content
+    post.content
 
-    let like-link = info.url + if liked {
+    let like-link = data.state.url + if post.liked {
       "/unlike/"
     } else {
       "/like/"
-    } + id + "?post/" + id
+    } + str(post.id) + "?post/" + str(post.id)
     
     align(horizon, grid(
       columns: (auto, 2em, auto, 5fr),
       rows: (20pt),
       column-gutter: 3pt,
-      link(like-link, image(if liked {"svg/filled-heart.svg"} else {"svg/heart.svg"})),
-      link(like-link, likes),
+      link(like-link, image(if post.liked {"svg/filled-heart.svg"} else {"svg/heart.svg"})),
+      link(like-link, str(post.likes)),
       image("svg/comment.svg"),
-      comments,
+      str(post.comments),
     ))
   }
   

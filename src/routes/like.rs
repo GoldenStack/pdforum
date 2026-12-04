@@ -5,7 +5,6 @@ use crate::{database, routes::{Auth, AUTH}, Context};
 
 use super::Return;
 
-
 pub async fn like(
     ctx: Extension<Context>,
     session: Session,

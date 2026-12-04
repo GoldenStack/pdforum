@@ -5,7 +5,7 @@ use rand::{rngs::OsRng, RngCore};
 use sha2::{Digest, Sha256};
 use sqlx::{error::DatabaseError, postgres::PgPoolOptions, PgPool};
 
-use crate::routes::Post;
+use crate::routes::{Auth, Post};
 
 /// Opens a connection to the Postgres database.
 /// This uses the Postgres connection string defined in the `DATABASE_URL`
@@ -104,8 +104,8 @@ pub async fn publish(pg: &PgPool, author: i32, content: &str) -> Result<i32, sql
 }
 
 /// Returns a page of browsing results for a user, or for nobody.
-pub async fn browse(pg: &PgPool, user_id: Option<i32>) -> Result<Vec<Post>, sqlx::Error> {
-    if let Some(user_id) = user_id {
+pub async fn browse(pg: &PgPool, auth: Option<&Auth>) -> Result<Vec<Post>, sqlx::Error> {
+    if let Some(auth) = auth {
         let result = sqlx::query!(
             "SELECT
                 posts.id, posts.content, posts.created_at, posts.likes, users.username,
@@ -117,7 +117,7 @@ pub async fn browse(pg: &PgPool, user_id: Option<i32>) -> Result<Vec<Post>, sqlx
             ON posts.author_id=users.id
             ORDER BY posts.created_at DESC
             FETCH NEXT 10 ROWS ONLY",
-            user_id
+            auth.id
         )
         .fetch_all(pg)
         .await?;
@@ -162,8 +162,8 @@ pub async fn browse(pg: &PgPool, user_id: Option<i32>) -> Result<Vec<Post>, sqlx
 }
 
 /// Retrieves a post based on its ID, returning None if there isn't such a post.
-pub async fn retrieve_post(pg: &PgPool, post_id: i32, user_id: Option<i32>) -> Result<Option<Post>, sqlx::Error> {
-    if let Some(user_id) = user_id {
+pub async fn retrieve_post(pg: &PgPool, post_id: i32, auth: Option<&Auth>) -> Result<Option<Post>, sqlx::Error> {
+    if let Some(auth) = auth {
         let result = sqlx::query!(
             "SELECT posts.id, posts.content, posts.created_at, posts.likes, users.username, 
             EXISTS (
@@ -174,7 +174,7 @@ pub async fn retrieve_post(pg: &PgPool, post_id: i32, user_id: Option<i32>) -> R
             ON posts.author_id=users.id
             WHERE posts.id=$1
             ",
-            post_id, user_id
+            post_id, auth.id
         )
         .fetch_optional(pg)
         .await?;

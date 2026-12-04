@@ -30,7 +30,7 @@ struct BrowseData {
 pub async fn browse(ctx: Extension<Context>, session: Session) -> Return {
     let auth = session.get::<Auth>(AUTH).await?;
 
-    let posts = database::browse(&ctx.db, auth.as_ref().map(|auth| auth.id)).await?;
+    let posts = database::browse(&ctx.db, auth.as_ref()).await?;
     
     BROWSE.render_into(&BrowseData {
         state: State{

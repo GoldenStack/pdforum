@@ -72,9 +72,9 @@ const TYPE_PDF: (HeaderName, &str) = (CONTENT_TYPE, "application/pdf");
 pub const AUTH: &str = "auth";
 
 #[derive(Debug, Deserialize, Serialize)]
-struct Auth {
-    id: i32,
-    username: String,
+pub struct Auth {
+    pub id: i32,
+    pub username: String,
 }
 
 /// General state regarding the current session.

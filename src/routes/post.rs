@@ -36,7 +36,7 @@ pub async fn post(
     
     let auth = session.get::<Auth>(AUTH).await?;
 
-    let Some(post) = database::retrieve_post(&ctx.db, post_id, auth.as_ref().map(|auth| auth.id)).await? else {
+    let Some(post) = database::retrieve_post(&ctx.db, post_id, auth.as_ref()).await? else {
         return Ok(error404().into_response());
     };
 

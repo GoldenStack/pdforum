@@ -1,4 +1,8 @@
-use std::{collections::HashMap, path::{Path, PathBuf}, time::Instant};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+    time::Instant,
+};
 
 use log::trace;
 
@@ -49,10 +53,7 @@ pub struct PDF {
 impl PDF {
     /// Makes a PDF from the given main path and list of sources.
     /// This is intended to allow creating a PDF with a single expression.
-    pub fn make<const C: usize, I: Into<String>>(
-        main: &str,
-        items: [(&str, I); C],
-    ) -> Self {
+    pub fn make<const C: usize, I: Into<String>>(main: &str, items: [(&str, I); C]) -> Self {
         let mut pdf = PDF::new(main);
         for (path, data) in items {
             if path.ends_with(".typ") {
@@ -158,9 +159,9 @@ impl PDF {
 
         self.write_source("data.typ", source);
         let result = self.render();
-        
+
         trace!("Rendered {:?} in {:?}", self.main, start.elapsed());
-        
+
         return result;
     }
 }

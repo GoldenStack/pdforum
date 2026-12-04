@@ -6,7 +6,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use tower_sessions::Session;
 
-use crate::{Context, database, render::PDF, routes::State};
+use crate::{database, render::PDF, routes::State, Context};
 
 use super::{Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
 
@@ -117,7 +117,7 @@ pub async fn register(
     session.insert(REGISTRATION, &register).await?;
 
     CREDENTIALS.render_into(&CredsData {
-        state: State{
+        state: State {
             url: ctx.base_url,
             auth: None,
         },
@@ -135,14 +135,14 @@ pub async fn login(
     session: Session,
     Path(suffix): Path<String>,
 ) -> Return {
-    let mut register = session
+    let mut login = session
         .get::<Credentials>(LOGIN)
         .await
         .map(Option::unwrap_or_default)?;
 
     if suffix == "next" {
-        if !register.next() {
-            match database::login(&ctx.db, &register.username, &register.password).await? {
+        if !login.next() {
+            match database::login(&ctx.db, &login.username, &login.password).await? {
                 Some(id) => {
                     let register = session
                         .remove::<Credentials>(LOGIN)
@@ -167,20 +167,20 @@ pub async fn login(
             }
         }
     } else if suffix.len() == 1 {
-        register.field_mut().push_str(suffix.as_str());
+        login.field_mut().push_str(suffix.as_str());
     } else {
-        register = Credentials::default();
+        login = Credentials::default();
     }
 
-    session.insert(LOGIN, &register).await?;
+    session.insert(LOGIN, &login).await?;
 
     CREDENTIALS.render_into(&CredsData {
-        state: State{
+        state: State {
             url: ctx.base_url,
             auth: None,
         },
         r#type: CredentialsType::Login,
-        creds: register,
+        creds: login,
     })
 }
 

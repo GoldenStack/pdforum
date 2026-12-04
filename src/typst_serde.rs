@@ -10,7 +10,7 @@ struct Serializer<W: std::io::Write> {
 
 use std::{format, string::FromUtf8Error, write};
 
-use serde::{Serialize, ser};
+use serde::{ser, Serialize};
 
 #[derive(Debug)]
 pub enum Error {
@@ -60,7 +60,7 @@ where
 impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
     type Ok = ();
     type Error = Error;
-    
+
     type SerializeSeq = Self;
     type SerializeTuple = Self;
     type SerializeTupleStruct = Self;
@@ -92,7 +92,7 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
     fn serialize_i128(self, v: i128) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, "{}", v).map_err(Error::Io)
     }
-    
+
     fn serialize_u8(self, v: u8) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, "{}", v).map_err(Error::Io)
     }
@@ -151,7 +151,8 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
 
     fn serialize_some<T>(self, value: &T) -> std::prelude::v1::Result<Self::Ok, Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         value.serialize(self)
     }
 
@@ -159,7 +160,10 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         write!(self.writer, "()").map_err(Error::Io)
     }
 
-    fn serialize_unit_struct(self, _name: &'static str) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
+    fn serialize_unit_struct(
+        self,
+        _name: &'static str,
+    ) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, "()").map_err(Error::Io)
     }
 
@@ -178,7 +182,8 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         value: &T,
     ) -> std::prelude::v1::Result<Self::Ok, Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         value.serialize(self)
     }
 
@@ -190,7 +195,8 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         value: &T,
     ) -> std::prelude::v1::Result<Self::Ok, Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         write!(self.writer, "(").map_err(Error::Io)?;
         variant.serialize(&mut *self)?;
         write!(self.writer, ":").map_err(Error::Io)?;
@@ -198,12 +204,18 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         write!(self.writer, ")").map_err(Error::Io)
     }
 
-    fn serialize_seq(self, _len: Option<usize>) -> std::prelude::v1::Result<Self::SerializeSeq, Self::Error> {
+    fn serialize_seq(
+        self,
+        _len: Option<usize>,
+    ) -> std::prelude::v1::Result<Self::SerializeSeq, Self::Error> {
         write!(self.writer, "(").map_err(Error::Io)?;
         Ok(self)
     }
 
-    fn serialize_tuple(self, len: usize) -> std::prelude::v1::Result<Self::SerializeTuple, Self::Error> {
+    fn serialize_tuple(
+        self,
+        len: usize,
+    ) -> std::prelude::v1::Result<Self::SerializeTuple, Self::Error> {
         self.serialize_seq(Some(len))
     }
 
@@ -228,7 +240,10 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         Ok(self)
     }
 
-    fn serialize_map(self, len: Option<usize>) -> std::prelude::v1::Result<Self::SerializeMap, Self::Error> {
+    fn serialize_map(
+        self,
+        len: Option<usize>,
+    ) -> std::prelude::v1::Result<Self::SerializeMap, Self::Error> {
         self.serialize_seq(len)
     }
 
@@ -248,7 +263,7 @@ impl<W: std::io::Write> serde::ser::Serializer for &mut Serializer<W> {
         len: usize,
     ) -> std::prelude::v1::Result<Self::SerializeStructVariant, Self::Error> {
         self.serialize_tuple_variant(name, variant_index, variant, len)
-    }    
+    }
 }
 
 impl<W: std::io::Write> ser::SerializeSeq for &mut Serializer<W> {
@@ -322,21 +337,23 @@ impl<W: std::io::Write> ser::SerializeTupleVariant for &mut Serializer<W> {
 impl<W: std::io::Write> ser::SerializeMap for &mut Serializer<W> {
     type Ok = ();
     type Error = Error;
-    
+
     fn serialize_key<T>(&mut self, key: &T) -> std::prelude::v1::Result<(), Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         key.serialize(&mut **self)?;
         write!(self.writer, ":").map_err(Error::Io)
     }
-    
+
     fn serialize_value<T>(&mut self, value: &T) -> std::prelude::v1::Result<(), Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         value.serialize(&mut **self)?;
         write!(self.writer, ",").map_err(Error::Io)
     }
-    
+
     fn end(self) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, ")").map_err(Error::Io)
     }
@@ -345,16 +362,21 @@ impl<W: std::io::Write> ser::SerializeMap for &mut Serializer<W> {
 impl<W: std::io::Write> ser::SerializeStruct for &mut Serializer<W> {
     type Ok = ();
     type Error = Error;
-    
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> std::prelude::v1::Result<(), Self::Error>
+
+    fn serialize_field<T>(
+        &mut self,
+        key: &'static str,
+        value: &T,
+    ) -> std::prelude::v1::Result<(), Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         key.serialize(&mut **self)?;
         write!(self.writer, ":").map_err(Error::Io)?;
         value.serialize(&mut **self)?;
         write!(self.writer, ",").map_err(Error::Io)
     }
-    
+
     fn end(self) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, ")").map_err(Error::Io)
     }
@@ -363,16 +385,21 @@ impl<W: std::io::Write> ser::SerializeStruct for &mut Serializer<W> {
 impl<W: std::io::Write> ser::SerializeStructVariant for &mut Serializer<W> {
     type Ok = ();
     type Error = Error;
-    
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> std::prelude::v1::Result<(), Self::Error>
+
+    fn serialize_field<T>(
+        &mut self,
+        key: &'static str,
+        value: &T,
+    ) -> std::prelude::v1::Result<(), Self::Error>
     where
-        T: ?Sized + Serialize {
+        T: ?Sized + Serialize,
+    {
         key.serialize(&mut **self)?;
         write!(self.writer, ":").map_err(Error::Io)?;
         value.serialize(&mut **self)?;
         write!(self.writer, ",").map_err(Error::Io)
     }
-    
+
     fn end(self) -> std::prelude::v1::Result<Self::Ok, Self::Error> {
         write!(self.writer, "))").map_err(Error::Io)
     }

@@ -1,8 +1,8 @@
 pub mod browse;
 pub mod creds;
+pub mod like;
 pub mod post;
 pub mod publish;
-pub mod like;
 
 use std::sync::{Arc, OnceLock};
 
@@ -159,7 +159,7 @@ pub fn error404() -> (StatusCode, [(HeaderName, &'static str); 1], Vec<u8>) {
 
 pub fn error(code: usize, message: &str) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
     PDF::make("error.typ", [("error.typ", ERROR_STR)])
-        .render_with_data(&ErrorData{code, message})
+        .render_with_data(&ErrorData { code, message })
 }
 
 pub struct Error(anyhow::Error);
@@ -180,4 +180,3 @@ where
         Error(value.into())
     }
 }
-

@@ -72,6 +72,6 @@ async fn main() -> Result<()> {
         listener.local_addr().unwrap()
     );
     axum::serve(listener, app).await.unwrap();
-    
+
     Ok(())
 }

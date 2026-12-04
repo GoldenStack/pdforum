@@ -6,7 +6,7 @@ use axum::{
 use serde::Serialize;
 use tower_sessions::Session;
 
-use crate::{Context, database, render::PDF, routes::State};
+use crate::{database, render::PDF, routes::State, Context};
 
 use super::{Auth, Page, Return, AUTH, COMMON_STR, KEYBOARD_STR};
 
@@ -58,10 +58,10 @@ pub async fn publish(
 
     session.insert(PUBLISHING, &publish).await?;
 
-    PUBLISH.render_into(&PublishData{
-        state: State{
+    PUBLISH.render_into(&PublishData {
+        state: State {
             url: ctx.base_url,
-            auth: Some(auth)
+            auth: Some(auth),
         },
         content: publish,
     })

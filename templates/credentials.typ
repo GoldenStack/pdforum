@@ -21,23 +21,22 @@
   v(2.5%) + h(5.5pt)
 
   text(size: 32pt, fill: luma(80), smallcaps(action))
-  
+
   v(1%) + h(5.5pt)
   text(size: 18pt)[to continue to PDForum]
-  
 })
 
 #align(center, align(left, {
   v(3%)
-  
+
   text(size: 18pt, fill: luma(80))[ALIAS] + linebreak()
-  
+
   text-box-next(username, base-url, selected: data.creds.field == "username")
 
   v(3%)
-  
+
   text(size: 18pt, fill: luma(80))[PASSCODE] + linebreak()
-  
+
   text-box-next(password, base-url, selected: data.creds.field == "password")
 
   v(3%)

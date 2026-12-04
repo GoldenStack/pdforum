@@ -162,7 +162,11 @@ pub async fn browse(pg: &PgPool, auth: Option<&Auth>) -> Result<Vec<Post>, sqlx:
 }
 
 /// Retrieves a post based on its ID, returning None if there isn't such a post.
-pub async fn retrieve_post(pg: &PgPool, post_id: i32, auth: Option<&Auth>) -> Result<Option<Post>, sqlx::Error> {
+pub async fn retrieve_post(
+    pg: &PgPool,
+    post_id: i32,
+    auth: Option<&Auth>,
+) -> Result<Option<Post>, sqlx::Error> {
     if let Some(auth) = auth {
         let result = sqlx::query!(
             "SELECT posts.id, posts.content, posts.created_at, posts.likes, users.username, 
@@ -174,7 +178,8 @@ pub async fn retrieve_post(pg: &PgPool, post_id: i32, auth: Option<&Auth>) -> Re
             ON posts.author_id=users.id
             WHERE posts.id=$1
             ",
-            post_id, auth.id
+            post_id,
+            auth.id
         )
         .fetch_optional(pg)
         .await?;
@@ -218,7 +223,8 @@ pub async fn retrieve_post(pg: &PgPool, post_id: i32, auth: Option<&Auth>) -> Re
 pub async fn like(pg: &PgPool, author_id: i32, post_id: i32) -> Result<bool, sqlx::Error> {
     sqlx::query!(
         "INSERT INTO likes (author_id, post_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
-        author_id, post_id
+        author_id,
+        post_id
     )
     .execute(pg)
     .await
@@ -230,7 +236,8 @@ pub async fn like(pg: &PgPool, author_id: i32, post_id: i32) -> Result<bool, sql
 pub async fn unlike(pg: &PgPool, author_id: i32, post_id: i32) -> Result<bool, sqlx::Error> {
     sqlx::query!(
         "DELETE FROM likes WHERE author_id = $1 AND post_id = $2",
-        author_id, post_id
+        author_id,
+        post_id
     )
     .execute(pg)
     .await
@@ -238,10 +245,15 @@ pub async fn unlike(pg: &PgPool, author_id: i32, post_id: i32) -> Result<bool, s
 }
 
 /// Returns whether or not a user has liked a given post.
-pub async fn user_has_liked(pg: &PgPool, author_id: i32, post_id: i32) -> Result<bool, sqlx::Error> {
+pub async fn user_has_liked(
+    pg: &PgPool,
+    author_id: i32,
+    post_id: i32,
+) -> Result<bool, sqlx::Error> {
     sqlx::query!(
         "SELECT EXISTS(SELECT 1 FROM likes WHERE author_id=$1 AND post_id=$2)",
-        author_id, post_id
+        author_id,
+        post_id
     )
     .fetch_one(pg)
     .await

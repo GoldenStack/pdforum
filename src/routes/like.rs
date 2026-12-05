@@ -27,8 +27,6 @@ pub async fn like(
 
     let _ = database::like(&ctx.db, auth.id, post_id).await?;
 
-    println!("{post_id}");
-
     Ok(Redirect::temporary(&format!("{}/{}", ctx.base_url, query.unwrap())).into_response())
 }
 
@@ -45,8 +43,6 @@ pub async fn unlike(
     let post_id: i32 = post_id.parse()?;
 
     let _ = database::unlike(&ctx.db, auth.id, post_id).await?;
-
-    println!("{post_id}");
 
     Ok(Redirect::temporary(&format!("{}/{}", ctx.base_url, query.unwrap())).into_response())
 }

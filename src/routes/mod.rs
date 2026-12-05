@@ -12,11 +12,9 @@ use axum::{
     http::{header::CONTENT_TYPE, HeaderName, Response, StatusCode},
     response::IntoResponse,
 };
-use ecow::EcoVec;
 use parking_lot::{lock_api::MutexGuard, Mutex};
 use serde::{Deserialize, Serialize, Serializer};
 use time::OffsetDateTime;
-use typst::diag::SourceDiagnostic;
 
 use crate::render::PDF;
 
@@ -157,11 +155,13 @@ pub fn error404() -> (StatusCode, [(HeaderName, &'static str); 1], Vec<u8>) {
     (StatusCode::NOT_FOUND, [TYPE_PDF], error404)
 }
 
-pub fn error(code: usize, message: &str) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
+pub fn error(code: usize, message: &str) -> Result<Vec<u8>, Error> {
     PDF::make("error.typ", [("error.typ", ERROR_STR)])
         .render_with_data(&ErrorData { code, message })
+        .map_err(Into::into)
 }
 
+#[derive(Debug)]
 pub struct Error(anyhow::Error);
 
 impl IntoResponse for Error {

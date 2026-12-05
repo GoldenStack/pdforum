@@ -21,7 +21,7 @@ use typst::{
 };
 use typst_kit::fonts::{FontSlot, Fonts};
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use typst_pdf::{PdfOptions, PdfStandards};
 
 use crate::typst_serde;
@@ -138,23 +138,23 @@ impl PDF {
     pub fn render_with_data<D: Serialize>(
         &mut self,
         data: &D,
-    ) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
+    ) -> Result<Vec<u8>, anyhow::Error> {
         use std::io::Write;
 
         let mut writer = Vec::with_capacity(128);
 
         let Ok(_) = write!(writer, "#let data =") else {
-            return Err(EcoVec::new());
+            return Err(anyhow!("Could not write `#let data =` marker to buffer"));
         };
 
         let Ok(_) = typst_serde::to_writer(&mut writer, data) else {
-            return Err(EcoVec::new());
+            return Err(anyhow!("Could not serialize payload"));
         };
 
         let start = Instant::now();
 
         let Ok(source) = String::from_utf8(writer) else {
-            return Err(EcoVec::new());
+            return Err(anyhow!("Typst serializer did not output valid UTF-8"));
         };
 
         self.write_source("data.typ", source);
@@ -162,7 +162,7 @@ impl PDF {
 
         trace!("Rendered {:?} in {:?}", self.main, start.elapsed());
 
-        return result;
+        return result.map_err(|vec| anyhow!("Error: {vec:?}").into())
     }
 }
 

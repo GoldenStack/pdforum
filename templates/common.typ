@@ -44,7 +44,7 @@
   ],
   align(center)[
     #text(size: 5em)[
-      website
+      PDForum
     ]
   ],
   align(center + horizon)[

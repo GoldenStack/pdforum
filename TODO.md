@@ -8,7 +8,6 @@ ASAP
 - Add extra valid characters (numbers, spacebar) when applicable
 - Filter valid keys to only the ones on the keyboard
 - Allow configuring the port in `.env`
-- Fix useless `EcoVec::new()` in `render.rs`
 
 TBD
 - Implement an algorithm for showing posts

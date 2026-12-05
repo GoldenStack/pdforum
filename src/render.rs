@@ -142,19 +142,20 @@ impl PDF {
         use std::io::Write;
 
         let mut writer = Vec::with_capacity(128);
-
-        let Ok(_) = write!(writer, "#let data =") else {
-            return Err(anyhow!("Could not write `#let data =` marker to buffer"));
+        
+        if let Err(err) = write!(writer, "#let data =") {
+            return Err(anyhow!("Could not write `#let data =` marker to buffer: {err}"));
         };
 
-        let Ok(_) = typst_serde::to_writer(&mut writer, data) else {
-            return Err(anyhow!("Could not serialize payload"));
+        if let Err(err) = typst_serde::to_writer(&mut writer, data) {
+            return Err(anyhow!("Could not serialize payload: {err}"));
         };
 
         let start = Instant::now();
 
-        let Ok(source) = String::from_utf8(writer) else {
-            return Err(anyhow!("Typst serializer did not output valid UTF-8"));
+        let source = match String::from_utf8(writer) {
+            Ok(source) => source,
+            Err(err) => return Err(err.into())
         };
 
         self.write_source("data.typ", source);
